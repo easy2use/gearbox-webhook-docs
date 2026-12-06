@@ -40,16 +40,16 @@ timestamp = DateTime.parse(request.headers['X-Gearbox-Request-Timestamp'])
 raise StandardError, 'Timestamp is invalid, possible replay attack?' unless timestamp.to_i > 5.minutes.ago.to_i
 ```
 
- - Concatenate the timestamp and the body of the request with a colon (`:`) to obtain the basestring
+ - Concatenate the timestamp and the raw body of the request with a colon (`:`) to obtain the basestring
 
 ```rb
-basestring = "#{request.headers['X-Gearbox-Request-Timestamp']}:#{JSON.parse(request.body.read)}"
+basestring = "#{request.headers['X-Gearbox-Request-Timestamp']}:#{request.raw_post}"
 ```
  - Compare the computed signature with the one in "X-Gearbox-Signature"
 
 ```rb
 secret_key = "C-l2N7fVHr9gl4OgJfugcQ"
-signature = "sha256=#{OpenSSL::HMAC.hexdigest(OpenSSL::Digest.new('sha256'), secret_key, payload)}"
+signature = "sha256=#{OpenSSL::HMAC.hexdigest(OpenSSL::Digest.new('sha256'), secret_key, basestring)}"
 ```
 
 ## Verifying your endpoint
@@ -79,8 +79,8 @@ class WebhookController < ApplicationController
   private
 
   def verify_signature(secret_key)
-    payload = "#{request.headers['X-Gearbox-Request-Timestamp']}:#{JSON.parse(request.body.read)}"
-    signature = "sha256=#{OpenSSL::HMAC.hexdigest(OpenSSL::Digest.new('sha256'), secret_key, payload)}"
+    basestring = "#{request.headers['X-Gearbox-Request-Timestamp']}:#{request.raw_post}"
+    signature = "sha256=#{OpenSSL::HMAC.hexdigest(OpenSSL::Digest.new('sha256'), secret_key, basestring)}"
     raise 'Signature did not match!' unless Rack::Utils.secure_compare(signature, request.headers['X-Gearbox-Signature'])
   end
 end
@@ -116,9 +116,9 @@ class PayloadController < ApplicationController
     received_signatures = request.headers['X-Gearbox-Signature'].split(',')
     timestamp = request.headers['X-Gearbox-Request-Timestamp']
 
-    formatted_request = JSON.parse(request.body.read)
+    raw_body = request.raw_post
 
-    signature = 'sha256=' + OpenSSL::HMAC.hexdigest(OpenSSL::Digest.new('sha256'), 'C-l2N7fVHr9gl4OgJfugcQ', "#{timestamp}:#{formatted_request}")
+    signature = 'sha256=' + OpenSSL::HMAC.hexdigest(OpenSSL::Digest.new('sha256'), 'C-l2N7fVHr9gl4OgJfugcQ', "#{timestamp}:#{raw_body}")
 
     received_signatures.each do |received_signature|
       return true if Rack::Utils.secure_compare(signature, received_signature)
