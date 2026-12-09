@@ -25,6 +25,7 @@
   site: 'Sydney'
   tyre_items: [
     {
+      id: 123
       problem: 'Cracked windshield'
       notes: 'Stone chip'
       tyreer_notes: 'Replaced windshield'
@@ -100,6 +101,7 @@
   site: 'Sydney'
   tyre_items: [
     {
+      id: 123
       problem: 'Cracked windshield'
       notes: 'Stone chip'
       tyreer_notes: 'Replaced windshield'

@@ -25,6 +25,7 @@
   site: 'Sydney'
   repair_items: [
     {
+      id: 123
       problem: 'Cracked windshield'
       notes: 'Stone chip'
       repairer_notes: 'Replaced windshield'
@@ -100,6 +101,7 @@
   site: 'Sydney'
   repair_items: [
     {
+      id: 123
       problem: 'Cracked windshield'
       notes: 'Stone chip'
       repairer_notes: 'Replaced windshield'
